@@ -94,7 +94,7 @@ def compile_all():
         os.path.join(W, "upstream", "lib400", "*"),
         os.path.join(W, "libs", "lombok-1.18.38.jar"),
     ])
-    cmd = [JAVAC, "--release", "21", "-encoding", "UTF-8", "-nowarn", "-cp", cp, "-d", out_dir] + sources
+    cmd = [JAVAC, "--release", "21", "-parameters", "-encoding", "UTF-8", "-nowarn", "-cp", cp, "-d", out_dir] + sources
     print(f"[build] compiling {len(sources)} java files -> build/patch_unified ...")
     proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if proc.stdout.strip():

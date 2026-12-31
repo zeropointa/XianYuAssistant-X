@@ -134,7 +134,7 @@ public class DataPanelController {
     }
 
     @GetMapping(value={"/realtimeRevenue"})
-    public ResultObject<Double> getRealtimeRevenue(@RequestParam(required=false) Long xianyuAccountId) {
+    public ResultObject<Double> getRealtimeRevenue(@RequestParam(value="xianyuAccountId", required=false) Long xianyuAccountId) {
         try {
             if (!this.accountExistsOrAll(xianyuAccountId)) {
                 return ResultObject.validateFailed("\u95f2\u9c7c\u8d26\u53f7\u4e0d\u5b58\u5728");
