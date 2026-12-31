@@ -543,7 +543,16 @@ implements OrderService {
                     this.orderMapper.updateStateContentAndFailReason(existingOrder.getId(), 1, content, null);
                 } else {
                     XianyuGoodsOrder record = this.buildConsignOrderRecord(accountId, xyGoodsId, orderId, detail, content);
-                    this.orderMapper.insert(record);
+                    try {
+                        this.orderMapper.insert(record);
+                    }
+                    catch (Exception dupEx) {
+                        XianyuGoodsOrder concurrent = this.orderMapper.selectByAccountIdAndOrderId(accountId, orderId);
+                        if (concurrent == null) {
+                            throw dupEx;
+                        }
+                        this.orderMapper.updateStateContentAndFailReason(concurrent.getId(), 1, content, null);
+                    }
                 }
                 log.info("\u3010\u8d26\u53f7{}\u3011\u5e26\u914d\u7f6e\u515c\u5e95\u53d1\u8d27\u6210\u529f: orderId={}", (Object)accountId, (Object)orderId);
                 OrderService.ConsignDeliveryResult record = OrderService.ConsignDeliveryResult.ok(result, content, truncated);
@@ -600,7 +609,16 @@ implements OrderService {
         record.setState(-1);
         record.setConfirmState(0);
         record.setFailReason(failReason);
-        this.orderMapper.insert(record);
+        try {
+            this.orderMapper.insert(record);
+        }
+        catch (Exception dupEx) {
+            XianyuGoodsOrder concurrent = this.orderMapper.selectByAccountIdAndOrderId(accountId, orderId);
+            if (concurrent == null) {
+                throw dupEx;
+            }
+            this.orderMapper.updateStateContentAndFailReason(concurrent.getId(), -1, content, failReason);
+        }
     }
 
     private boolean isBargainNotReadyForDelivery(XianyuGoodsOrder existingOrder) {

@@ -24,6 +24,8 @@ import com.feijimiao.xianyuassistant.controller.dto.SalesRevenueRespDTO;
 import com.feijimiao.xianyuassistant.mapper.XianyuAccountMapper;
 import com.feijimiao.xianyuassistant.mapper.XianyuGoodsAutoReplyRecordMapper;
 import com.feijimiao.xianyuassistant.mapper.XianyuGoodsOrderMapper;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
@@ -56,7 +58,7 @@ public class DataPanelController {
     private CacheService cacheService;
     @Autowired
     private XianyuAccountMapper accountMapper;
-    private static final long CACHE_TTL_MINUTES = 30L;
+    private static final long CACHE_TTL_MINUTES = 2L;
 
     @PostMapping(value={"/stats"})
     public ResultObject<DataPanelStatsRespDTO> getDataPanelStats(@RequestBody(required=false) StatsReq req) {
@@ -80,7 +82,7 @@ public class DataPanelController {
             respDTO.setAiReplyCount(this.replyRecordMapper.countAiRepliesByDate(date, accountId));
             respDTO.setHasData(this.orderMapper.countAllOrders(accountId) > 0 || this.replyRecordMapper.countAllReplies(accountId) > 0);
             if (!isToday) {
-                this.cacheService.put(cacheKey, respDTO, 30L, TimeUnit.MINUTES);
+                this.cacheService.put(cacheKey, respDTO, CACHE_TTL_MINUTES, TimeUnit.MINUTES);
             }
             return ResultObject.success(respDTO);
         }
@@ -122,7 +124,7 @@ public class DataPanelController {
             respDTO.setDeliverySuccess(deliverySuccess);
             respDTO.setDeliveryFail(deliveryFail);
             respDTO.setAiReplies(aiReplies);
-            this.cacheService.put(cacheKey, respDTO, 10L, TimeUnit.MINUTES);
+            this.cacheService.put(cacheKey, respDTO, CACHE_TTL_MINUTES, TimeUnit.MINUTES);
             return ResultObject.success(respDTO);
         }
         catch (Exception e) {
@@ -137,7 +139,7 @@ public class DataPanelController {
             if (!this.accountExistsOrAll(xianyuAccountId)) {
                 return ResultObject.validateFailed("\u95f2\u9c7c\u8d26\u53f7\u4e0d\u5b58\u5728");
             }
-            double amount = this.orderMapper.sumDeliverySuccessAmount(xianyuAccountId);
+            double amount = this.round2(this.orderMapper.sumDeliverySuccessAmount(xianyuAccountId));
             return ResultObject.success(amount);
         }
         catch (Exception e) {
@@ -158,8 +160,9 @@ public class DataPanelController {
             String startDateStr = req.getStartDate();
             String endDateStr = req.getEndDate();
             DateTimeFormatter fmt = DateTimeFormatter.ISO_LOCAL_DATE;
+            endDate = endDateStr != null && !endDateStr.isEmpty() ? LocalDate.parse(endDateStr, fmt) : LocalDate.now();
             LocalDate startDate = startDateStr != null && !startDateStr.isEmpty() ? LocalDate.parse(startDateStr, fmt) : endDate.minusDays(9L);
-            if (startDate.isAfter(endDate = endDateStr != null && !endDateStr.isEmpty() ? LocalDate.parse(endDateStr, fmt) : LocalDate.now())) {
+            if (startDate.isAfter(endDate)) {
                 return ResultObject.validateFailed("\u5f00\u59cb\u65e5\u671f\u4e0d\u80fd\u665a\u4e8e\u7ed3\u675f\u65e5\u671f");
             }
             if (ChronoUnit.DAYS.between(startDate, endDate) > 366L) {
@@ -194,7 +197,7 @@ public class DataPanelController {
             respDTO.setLabels(labels);
             respDTO.setValues(values);
             if (!isToday) {
-                this.cacheService.put(cacheKey, respDTO, 30L, TimeUnit.MINUTES);
+                this.cacheService.put(cacheKey, respDTO, CACHE_TTL_MINUTES, TimeUnit.MINUTES);
             }
             return ResultObject.success(respDTO);
         }
@@ -210,7 +213,7 @@ public class DataPanelController {
         LocalDate d = startDate;
         while (!d.isAfter(endDate)) {
             labels.add(d.format(labelFmt));
-            values.add(this.orderMapper.sumDeliverySuccessAmountByDate(d.format(fmt), accountId));
+            values.add(this.round2(this.orderMapper.sumDeliverySuccessAmountByDate(d.format(fmt), accountId)));
             d = d.plusDays(1L);
         }
     }
@@ -225,7 +228,7 @@ public class DataPanelController {
                 weekEnd = endDate;
             }
             labels.add("\u7b2c" + weekNum + "\u5468");
-            values.add(this.orderMapper.sumDeliverySuccessAmountByDateRange(weekStart.format(fmt), weekEnd.format(fmt), accountId));
+            values.add(this.round2(this.orderMapper.sumDeliverySuccessAmountByDateRange(weekStart.format(fmt), weekEnd.format(fmt), accountId)));
             weekStart = weekEnd.plusDays(1L);
             ++weekNum;
         }
@@ -239,12 +242,10 @@ public class DataPanelController {
             if (monthEnd.isAfter(endDate)) {
                 monthEnd = endDate;
             }
-            if (monthStart.isBefore(startDate)) {
-                monthStart = startDate;
-            }
+            LocalDate actualStart = monthStart.isBefore(startDate) ? startDate : monthStart;
             labels.add(monthStart.getYear() + "/" + monthStart.getMonthValue());
-            values.add(this.orderMapper.sumDeliverySuccessAmountByDateRange(monthStart.format(fmt), monthEnd.format(fmt), accountId));
-            monthStart = monthStart.plusMonths(1L).withDayOfMonth(1);
+            values.add(this.round2(this.orderMapper.sumDeliverySuccessAmountByDateRange(actualStart.format(fmt), monthEnd.format(fmt), accountId)));
+            monthStart = monthStart.plusMonths(1L);
         }
     }
 
@@ -260,9 +261,16 @@ public class DataPanelController {
             }
             LocalDate actualStart = quarterStart.isBefore(startDate) ? startDate : quarterStart;
             labels.add(quarterStart.getYear() + "Q" + quarter);
-            values.add(this.orderMapper.sumDeliverySuccessAmountByDateRange(actualStart.format(fmt), quarterEnd.format(fmt), accountId));
+            values.add(this.round2(this.orderMapper.sumDeliverySuccessAmountByDateRange(actualStart.format(fmt), quarterEnd.format(fmt), accountId)));
             quarterStart = quarterStart.plusMonths(3L);
         }
+    }
+
+    private double round2(double value) {
+        if (!Double.isFinite(value)) {
+            return 0.0;
+        }
+        return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).doubleValue();
     }
 
     private boolean accountExistsOrAll(Long accountId) {

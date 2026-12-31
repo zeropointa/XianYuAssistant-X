@@ -11,6 +11,8 @@ JAVAC = os.environ.get("JAVAC") or shutil.which("javac") or "javac"
 
 PATCH_SOURCES = [
     "com/feijimiao/xianyuassistant/config/WebMvcConfig.java",
+    "com/feijimiao/xianyuassistant/controller/DashboardController.java",
+    "com/feijimiao/xianyuassistant/controller/DataPanelController.java",
     "com/feijimiao/xianyuassistant/controller/OrderController.java",
     "com/feijimiao/xianyuassistant/controller/RelistController.java",
     "com/feijimiao/xianyuassistant/controller/SystemController.java",
@@ -42,6 +44,7 @@ RESOURCE_FILES = [
     "logback-spring.xml",
     "static/index.html",
     "static/assets/index-D22WFcfQ.js",
+    "static/assets/index-CXPnRZha.js",
     "static/assets/index-CSmRZVnO.js",
     "static/assets/index-h-Hr2tUs.js",
     "static/assets/index-DALVM6dr.js",

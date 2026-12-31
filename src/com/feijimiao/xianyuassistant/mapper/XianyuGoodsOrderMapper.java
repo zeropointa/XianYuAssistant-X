@@ -71,19 +71,19 @@ public interface XianyuGoodsOrderMapper {
     @Select(value={"SELECT * FROM xianyu_goods_order WHERE xianyu_account_id = #{accountId} AND pnm_id = #{pnmId}"})
     public XianyuGoodsOrder selectByPnmId(@Param(value="accountId") Long var1, @Param(value="pnmId") String var2);
 
-    @Select(value={"<script>SELECT COUNT(*) FROM xianyu_goods_order WHERE date(create_time) = date('now', '-1 day', 'localtime')<if test='accountId != null'> AND xianyu_account_id = #{accountId}</if></script>"})
+    @Select(value={"<script>SELECT COUNT(DISTINCT xianyu_account_id || ':' || COALESCE(NULLIF(TRIM(order_id), ''), 'ROW_' || id)) FROM xianyu_goods_order WHERE date(COALESCE(NULLIF(TRIM(pay_success_time), ''), create_time)) = date('now', '-1 day', 'localtime')<if test='accountId != null'> AND xianyu_account_id = #{accountId}</if></script>"})
     public int countYesterdayOrders(@Param(value="accountId") Long var1);
 
-    @Select(value={"<script>SELECT COUNT(*) FROM xianyu_goods_order WHERE state = 1<if test='accountId != null'> AND xianyu_account_id = #{accountId}</if></script>"})
+    @Select(value={"<script>SELECT COUNT(DISTINCT xianyu_account_id || ':' || COALESCE(NULLIF(TRIM(order_id), ''), 'ROW_' || id)) FROM xianyu_goods_order WHERE state = 1<if test='accountId != null'> AND xianyu_account_id = #{accountId}</if></script>"})
     public int countDeliverySuccess(@Param(value="accountId") Long var1);
 
-    @Select(value={"<script>SELECT COUNT(*) FROM xianyu_goods_order WHERE state = -1<if test='accountId != null'> AND xianyu_account_id = #{accountId}</if></script>"})
+    @Select(value={"<script>SELECT COUNT(DISTINCT o.xianyu_account_id || ':' || COALESCE(NULLIF(TRIM(o.order_id), ''), 'ROW_' || o.id)) FROM xianyu_goods_order o WHERE o.state = -1 AND NOT EXISTS (SELECT 1 FROM xianyu_goods_order s WHERE s.xianyu_account_id = o.xianyu_account_id AND s.state = 1 AND COALESCE(NULLIF(TRIM(s.order_id), ''), 'ROW_' || s.id) = COALESCE(NULLIF(TRIM(o.order_id), ''), 'ROW_' || o.id))<if test='accountId != null'> AND o.xianyu_account_id = #{accountId}</if></script>"})
     public int countDeliveryFail(@Param(value="accountId") Long var1);
 
-    @Select(value={"<script>SELECT COUNT(*) FROM xianyu_goods_order<where><if test='accountId != null'>xianyu_account_id = #{accountId}</if></where></script>"})
+    @Select(value={"<script>SELECT COUNT(DISTINCT xianyu_account_id || ':' || COALESCE(NULLIF(TRIM(order_id), ''), 'ROW_' || id)) FROM xianyu_goods_order<where><if test='accountId != null'>xianyu_account_id = #{accountId}</if></where></script>"})
     public int countAllOrders(@Param(value="accountId") Long var1);
 
-    @Select(value={"<script>SELECT COUNT(*) FROM xianyu_goods_order WHERE date(create_time) = #{date}<if test='accountId != null'> AND xianyu_account_id = #{accountId}</if></script>"})
+    @Select(value={"<script>SELECT COUNT(DISTINCT xianyu_account_id || ':' || COALESCE(NULLIF(TRIM(order_id), ''), 'ROW_' || id)) FROM xianyu_goods_order WHERE date(COALESCE(NULLIF(TRIM(pay_success_time), ''), create_time)) = #{date}<if test='accountId != null'> AND xianyu_account_id = #{accountId}</if></script>"})
     public int countOrdersByDate(@Param(value="date") String var1, @Param(value="accountId") Long var2);
 
     @Select(value={"<script>SELECT r.*, g.title as goods_title FROM xianyu_goods_order r LEFT JOIN xianyu_goods g ON r.xy_goods_id = g.xy_good_id WHERE 1=1 <if test='accountId != null'>AND r.xianyu_account_id = #{accountId} </if><if test='xyGoodsId != null and xyGoodsId != \"\"'>AND r.xy_goods_id = #{xyGoodsId} </if><if test='orderStatus != null'>AND r.state = #{orderStatus} </if><if test='keyword != null and keyword != \"\"'>AND (g.title LIKE '%' || #{keyword} || '%' OR r.sku_name LIKE '%' || #{keyword} || '%' OR r.buyer_user_name LIKE '%' || #{keyword} || '%' OR r.content LIKE '%' || #{keyword} || '%') </if>ORDER BY r.create_time DESC LIMIT #{limit} OFFSET #{offset}</script>"})
@@ -93,13 +93,13 @@ public interface XianyuGoodsOrderMapper {
     @Select(value={"<script>SELECT COUNT(*) FROM xianyu_goods_order r LEFT JOIN xianyu_goods g ON r.xy_goods_id = g.xy_good_id WHERE 1=1 <if test='accountId != null'>AND r.xianyu_account_id = #{accountId} </if><if test='xyGoodsId != null and xyGoodsId != \"\"'>AND r.xy_goods_id = #{xyGoodsId} </if><if test='orderStatus != null'>AND r.state = #{orderStatus} </if><if test='keyword != null and keyword != \"\"'>AND (g.title LIKE '%' || #{keyword} || '%' OR r.sku_name LIKE '%' || #{keyword} || '%' OR r.buyer_user_name LIKE '%' || #{keyword} || '%' OR r.content LIKE '%' || #{keyword} || '%') </if></script>"})
     public long countByCondition(@Param(value="accountId") Long var1, @Param(value="xyGoodsId") String var2, @Param(value="orderStatus") Integer var3, @Param(value="keyword") String var4);
 
-    @Select(value={"<script>SELECT COUNT(*) FROM xianyu_goods_order WHERE state = 1 AND date(create_time) = #{date}<if test='accountId != null'> AND xianyu_account_id = #{accountId}</if></script>"})
+    @Select(value={"<script>SELECT COUNT(DISTINCT xianyu_account_id || ':' || COALESCE(NULLIF(TRIM(order_id), ''), 'ROW_' || id)) FROM xianyu_goods_order WHERE state = 1 AND date(COALESCE(NULLIF(TRIM(pay_success_time), ''), create_time)) = #{date}<if test='accountId != null'> AND xianyu_account_id = #{accountId}</if></script>"})
     public int countDeliverySuccessByDate(@Param(value="date") String var1, @Param(value="accountId") Long var2);
 
-    @Select(value={"<script>SELECT COUNT(*) FROM xianyu_goods_order WHERE state = -1 AND date(create_time) = #{date}<if test='accountId != null'> AND xianyu_account_id = #{accountId}</if></script>"})
+    @Select(value={"<script>SELECT COUNT(DISTINCT o.xianyu_account_id || ':' || COALESCE(NULLIF(TRIM(o.order_id), ''), 'ROW_' || o.id)) FROM xianyu_goods_order o WHERE o.state = -1 AND date(COALESCE(NULLIF(TRIM(o.pay_success_time), ''), o.create_time)) = #{date} AND NOT EXISTS (SELECT 1 FROM xianyu_goods_order s WHERE s.xianyu_account_id = o.xianyu_account_id AND s.state = 1 AND COALESCE(NULLIF(TRIM(s.order_id), ''), 'ROW_' || s.id) = COALESCE(NULLIF(TRIM(o.order_id), ''), 'ROW_' || o.id))<if test='accountId != null'> AND o.xianyu_account_id = #{accountId}</if></script>"})
     public int countDeliveryFailByDate(@Param(value="date") String var1, @Param(value="accountId") Long var2);
 
-    @Select(value={"<script>SELECT COALESCE(SUM(CAST(total_price AS REAL)), 0) FROM xianyu_goods_order WHERE state = 1 AND confirm_state = 1<if test='accountId != null'> AND xianyu_account_id = #{accountId}</if></script>"})
+    @Select(value={"<script>SELECT ROUND(COALESCE(SUM(order_amount), 0), 2) FROM (SELECT MAX(CAST(NULLIF(TRIM(total_price), '') AS REAL)) AS order_amount FROM xianyu_goods_order WHERE state = 1<if test='accountId != null'> AND xianyu_account_id = #{accountId}</if> GROUP BY xianyu_account_id, COALESCE(NULLIF(TRIM(order_id), ''), 'ROW_' || id)) t WHERE order_amount IS NOT NULL AND order_amount &gt;= 0</script>"})
     public double sumDeliverySuccessAmount(@Param(value="accountId") Long var1);
 
     @Update(value={"UPDATE xianyu_goods_order SET sku_name = #{skuName} WHERE id = #{id}"})
@@ -108,10 +108,10 @@ public interface XianyuGoodsOrderMapper {
     @Update(value={"UPDATE xianyu_goods_order SET buyer_user_name = #{buyerUserName}, order_create_time = #{orderCreateTime}, pay_success_time = #{paySuccessTime}, consign_time = #{consignTime}, sku_name = #{skuName}, goods_title = #{goodsTitle}, total_price = #{totalPrice}, buy_num = #{buyNum} WHERE id = #{id}"})
     public int updateOrderDetail(@Param(value="id") Long var1, @Param(value="buyerUserName") String var2, @Param(value="orderCreateTime") String var3, @Param(value="paySuccessTime") String var4, @Param(value="consignTime") String var5, @Param(value="skuName") String var6, @Param(value="goodsTitle") String var7, @Param(value="totalPrice") String var8, @Param(value="buyNum") Integer var9);
 
-    @Select(value={"<script>SELECT COALESCE(SUM(CAST(total_price AS REAL)), 0) FROM xianyu_goods_order WHERE state = 1 AND confirm_state = 1 AND date(create_time) = #{date}<if test='accountId != null'> AND xianyu_account_id = #{accountId}</if></script>"})
+    @Select(value={"<script>SELECT ROUND(COALESCE(SUM(order_amount), 0), 2) FROM (SELECT COALESCE(MIN(date(NULLIF(TRIM(pay_success_time), ''))), MIN(date(create_time))) AS order_date, MAX(CAST(NULLIF(TRIM(total_price), '') AS REAL)) AS order_amount FROM xianyu_goods_order WHERE state = 1<if test='accountId != null'> AND xianyu_account_id = #{accountId}</if> GROUP BY xianyu_account_id, COALESCE(NULLIF(TRIM(order_id), ''), 'ROW_' || id)) t WHERE order_amount IS NOT NULL AND order_amount &gt;= 0 AND order_date = #{date}</script>"})
     public double sumDeliverySuccessAmountByDate(@Param(value="date") String var1, @Param(value="accountId") Long var2);
 
-    @Select(value={"<script>SELECT COALESCE(SUM(CAST(total_price AS REAL)), 0) FROM xianyu_goods_order WHERE state = 1 AND confirm_state = 1 AND date(create_time) &gt;= #{startDate} AND date(create_time) &lt;= #{endDate}<if test='accountId != null'> AND xianyu_account_id = #{accountId}</if></script>"})
+    @Select(value={"<script>SELECT ROUND(COALESCE(SUM(order_amount), 0), 2) FROM (SELECT COALESCE(MIN(date(NULLIF(TRIM(pay_success_time), ''))), MIN(date(create_time))) AS order_date, MAX(CAST(NULLIF(TRIM(total_price), '') AS REAL)) AS order_amount FROM xianyu_goods_order WHERE state = 1<if test='accountId != null'> AND xianyu_account_id = #{accountId}</if> GROUP BY xianyu_account_id, COALESCE(NULLIF(TRIM(order_id), ''), 'ROW_' || id)) t WHERE order_amount IS NOT NULL AND order_amount &gt;= 0 AND order_date &gt;= #{startDate} AND order_date &lt;= #{endDate}</script>"})
     public double sumDeliverySuccessAmountByDateRange(@Param(value="startDate") String var1, @Param(value="endDate") String var2, @Param(value="accountId") Long var3);
 
     @Update(value={"UPDATE xianyu_goods_order SET is_bargain = #{isBargain}, bargain_stage = #{bargainStage}, fail_reason = #{failReason} WHERE id = #{id}"})

@@ -154,6 +154,19 @@ implements AutoDeliveryService {
     }
 
     public void recordAutoDelivery(Long accountId, String xyGoodsId, String buyerUserId, String buyerUserName, String content, Integer state, String pnmId, String orderId) {
+        if (orderId != null && !orderId.isBlank()) {
+            XianyuGoodsOrder existing = this.orderMapper.selectByAccountIdAndOrderId(accountId, orderId);
+            if (existing != null) {
+                if (content != null || (state != null && state > (existing.getState() == null ? 0 : existing.getState()))) {
+                    int nextState = existing.getState() == null ? 0 : existing.getState();
+                    if (state != null && state > nextState) {
+                        nextState = state;
+                    }
+                    this.orderMapper.updateStateAndContent(existing.getId(), nextState, content != null ? content : existing.getContent());
+                }
+                return;
+            }
+        }
         XianyuGoodsOrder record = new XianyuGoodsOrder();
         record.setXianyuAccountId(accountId);
         record.setXyGoodsId(xyGoodsId);
@@ -164,7 +177,16 @@ implements AutoDeliveryService {
         record.setPnmId(pnmId != null ? pnmId : "");
         record.setOrderId(orderId != null ? orderId : "");
         record.setConfirmState(0);
-        this.orderMapper.insert(record);
+        try {
+            this.orderMapper.insert(record);
+        }
+        catch (Exception e) {
+            if (e.getMessage() != null && e.getMessage().contains("UNIQUE constraint failed")) {
+                log.info("\u3010\u8d26\u53f7{}\u3011\u8ba2\u5355\u5df2\u5b58\u5728\uff0c\u8df3\u8fc7\u91cd\u590d\u5199\u5165: orderId={}, pnmId={}", new Object[]{accountId, orderId, pnmId});
+                return;
+            }
+            throw e;
+        }
     }
 
     @Override

@@ -15,12 +15,13 @@
  */
 package com.feijimiao.xianyuassistant.controller;
 
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.feijimiao.xianyuassistant.common.ResultObject;
 import com.feijimiao.xianyuassistant.controller.dto.DashboardStatsRespDTO;
+import com.feijimiao.xianyuassistant.entity.XianyuGoodsInfo;
 import com.feijimiao.xianyuassistant.mapper.XianyuAccountMapper;
 import com.feijimiao.xianyuassistant.mapper.XianyuGoodsInfoMapper;
+import java.util.Arrays;
 import lombok.Generated;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,9 +48,9 @@ public class DashboardController {
             log.info("\u83b7\u53d6\u9996\u9875\u7edf\u8ba1\u6570\u636e");
             int accountCount = this.accountMapper.selectCount(null).intValue();
             int itemCount = this.goodsMapper.selectCount(null).intValue();
-            int sellingItemCount = this.goodsMapper.selectCount((Wrapper)new QueryWrapper().eq((Object)"status", (Object)0)).intValue();
-            int offShelfItemCount = this.goodsMapper.selectCount((Wrapper)new QueryWrapper().eq((Object)"status", (Object)1)).intValue();
-            int soldItemCount = this.goodsMapper.selectCount((Wrapper)new QueryWrapper().eq((Object)"status", (Object)2)).intValue();
+            int sellingItemCount = this.goodsMapper.selectCount(new QueryWrapper<XianyuGoodsInfo>().eq("status", 0)).intValue();
+            int offShelfItemCount = this.goodsMapper.selectCount(new QueryWrapper<XianyuGoodsInfo>().in("status", Arrays.asList(1, -1))).intValue();
+            int soldItemCount = this.goodsMapper.selectCount(new QueryWrapper<XianyuGoodsInfo>().eq("status", 2)).intValue();
             DashboardStatsRespDTO respDTO = new DashboardStatsRespDTO();
             respDTO.setAccountCount(accountCount);
             respDTO.setItemCount(itemCount);
