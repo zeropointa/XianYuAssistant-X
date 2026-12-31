@@ -50,6 +50,7 @@ RESOURCE_FILES = [
     "static/assets/index-DALVM6dr.js",
     "static/assets/ConnectionDetail-BEWANu7W.js",
     "static/assets/ConnectionDetail-DsriXCX-.js",
+    "static/assets/qq-group.jpg",
     "static/assets/xianyu-extra.js",
 ]
 

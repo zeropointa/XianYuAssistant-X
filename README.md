@@ -4,6 +4,13 @@
 
 仓库与更新地址：<https://github.com/zeropointa/XianYuAssistant-X>
 
+## 交流群
+
+- 群名：**XianYuAssistant-X**
+- QQ 群号：**`908291721`**
+
+<img src="resources/static/assets/qq-group.jpg" alt="XianYuAssistant-X QQ交流群 908291721" width="240" />
+
 ## 主要特性
 
 - **鱼小铺工作台适配**：支持识别鱼小铺（`COMMONPRO`）账号，完整拉取在售、售出、下架、违规、未认证等全量商品并支持批量下架（每批最多 20 个，带异步进度轮询）。
