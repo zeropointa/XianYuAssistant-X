@@ -1,0 +1,13 @@
+*.jar
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.bak*
+.env
+dbdata/
+logs/
+build/
+resources400w/
+__pycache__/
+*.pyc
